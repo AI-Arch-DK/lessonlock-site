@@ -38,6 +38,18 @@ runs at the transition:
 Under the banner the lozenge carries the code and the text is the message Jira shows when the transition is refused,
 so what you read here is what a colleague reads in the transition dialog.
 
+The same decision stands in the right-hand column of every work item, under *Apps* (in a Jira Service Management project at the
+bottom of the column, under *Automation*), whether or not the panel was
+put there: while it is collapsed, the entry *Lessonlock* carries one word for what the gate would do with the work
+item now, read as the app as the gate reads it: *Ready* for `CLEARED`; *Blocked* for `CHECKS_OPEN`, `APPROVAL_MISSING`
+and `CHECKS_UNVERIFIABLE`; *Expired* for `KNOWLEDGE_CHANGED`, `SCOPE_CHANGED` and `EVIDENCE_CHANGED`; *Passes once* for
+`OVERRIDDEN`. Where no lesson applies there is no word, so nothing in the column can be taken for an approval.
+Expanded, the entry shows the reason code and the banner title, how many lessons apply and how many of
+their checks are open, the approval with its stamp hash (or *Not approved yet.*), each of the two notices below as one
+line, and where the details are. It names no lesson and no check and has no buttons of its own but *Refresh*:
+everything is done in the panel. It reloads after each button of the panel on the same page and when Jira reports a
+change of the work item, which Jira's newer work item view does not do at present (see the panel below).
+
 Two notices may stand under the banner:
 
 - **The gate has not run in this project yet**: lessons apply to this work item, but Lessonlock has never been asked
@@ -45,7 +57,7 @@ Two notices may stand under the banner:
   workflow; nothing here is blocked by Lessonlock until then.
 - **Lessonlock cannot see this work item as an app**: Jira refused the app's own read of the work item. Where the
   workflow has the gate, every gated transition of this work item is refused with `CHECKS_UNVERIFIABLE` until that
-  changes. The notice names the cause we know of and what to check; if you may edit the work item, choose whom to ask
+  changes. The notice names what to check; if you may edit the work item, choose whom to ask
   (the project administrators, the Jira administrators or both) and press **Ask for access**: the request is posted as
   a comment of yours on the work item, and the panel answers *Request posted as your comment*.
 
@@ -57,10 +69,13 @@ components; they are not checks and do not block anything. **Approval** holds th
 buttons. **Analyze in Rovo** appears when the site has Rovo and lessons apply. **Lessons from this work item** is for
 incidents: what was learned here, and the buttons that propose more.
 
-The panel shows the server's state as of its last load. It reloads after every one of its own buttons and when the
-work item is opened again. It does not notice a change you make in Jira's own fields while it is open: after adding a
-label, a component or a link, reload the work item to see the check or the banner move. The gate itself reads the
-work item live at the transition, so the transition is decided correctly either way.
+The panel shows the server's state as of its last load. It reloads after every one of its own buttons, and a
+button's notice appears together with what it reports, such as the card of a lesson just proposed. It also reloads
+when the work item is opened again, and when Jira tells apps that the work item changed: a field, a transition, a
+comment. Jira's older work item view tells them; its newer view, at an address with `/jira/browse/`, does not at
+present. There, after adding a label, a component or a link, or after a transition, reload the work item to see the
+check or the banner move. The gate itself reads the work item live at the transition, so the transition is decided
+correctly either way.
 
 ## Close a check
 
@@ -191,7 +206,9 @@ review*, *drafted through an MCP client*, …) and by whom. Nothing on it is a c
 - **Edit** opens *Edit proposed lesson*: **Title**, **Lesson**, **Components** (comma-separated Jira component names),
   **Check to attest**, **Required label**, **Required field** (a field of this site that must not be empty), **Required
   link** (a link type, and optionally the type of the work item at its other end). **Save**. If someone else saved an
-  edit meanwhile, yours is refused and you reopen the form to see theirs.
+  edit meanwhile, yours is refused and you reopen the form to see theirs. A proposal's check to attest starts as the
+  lesson's own words; while it still is, it follows the **Lesson** as you rewrite it (*Follows the Lesson text until
+  you edit this field.*), and once you edit the check it stays as you wrote it.
 - **Confirm** turns the proposal into checks on every work item that shares a component with it. It needs at least
   one component and at least one check. The person who proposed a lesson does not confirm it; their card says *You
   proposed this lesson, so another person confirms it. You can still edit or reject it.* (a single-user site turns
@@ -205,7 +222,9 @@ Whoever may edit the incident may decide about its lessons.
 ### Replace or retire a confirmed lesson
 
 A confirmed lesson never changes. On its card, on the incident it was learned from, **Replace…** opens *Replace a
-confirmed lesson*: write the better wording and press **Propose replacement**. The current lesson keeps applying until
+confirmed lesson*: write the better wording and press **Propose replacement**. The check to attest follows the new
+wording as in the edit form; a check someone wrote carries over as it is, and the form asks you to change it if the
+new wording changes what has to be confirmed. The current lesson keeps applying until
 someone confirms the replacement; its card says so (*Replaces "…" once confirmed; until then that lesson keeps
 applying.*). Confirming the replacement retires the old lesson in the same step, raises the knowledge version, and
 the new card shows *Previously: …* with the retired wording. **Retire** removes a lesson's checks from every work item;
@@ -258,6 +277,11 @@ nothing is marked done, and in Bitbucket the pull request stays blocked. A block
 Everything above was read from the panel's code; these parts were not seen on a live site when this guide was written,
 and the records in `docs/design/core-loop.md` say so:
 
+- In the right-hand column, its reload after a change of the work item's fields. For the panel it was seen on
+  2026-12-11: it reloaded after an internal note in a Jira Service Management project (Jira's older view), and
+  after nothing in Jira's newer view, which sends apps no change event at present. *Ready*, *Blocked*, *Expired*,
+  *Passes once*, no word on an incident and the expanded view were seen (2026-12-10); the expanded view follows the
+  panel's buttons, while the collapsed word keeps its old value until the entry is expanded or the page is reloaded.
 - **Revoke approval** and **Send back…** under an admin-chosen Jira permission by a person without *Edit issues*,
   and the refusal of an editor without that permission (the sites available had one account).
 - An override lapsing after 24 hours (its revocation and its use by a transition were seen).

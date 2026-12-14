@@ -14,12 +14,41 @@ behind it (`jira-app/src/resolvers/admin.js`), the pure logic in `jira-app/src/c
 tests only, with no live check on a site, is marked **not verified live**.
 
 **Where the admin page is.** Jira itself no longer lists apps under *Manage apps*. Open Atlassian Administration →
-**Connected apps** → *Lessonlock for Jira* → ⋯ → **Get Started** or **Configure**; both open the same page. Jira shows
+**Connected apps** → *Lessonlock for Jira* → **View app details** → **Connections** → the row *Jira* → ⋯ → **Get
+Started** or **Configure**; both open the same page (the ⋯ moved there from the app's own row by 2026-12-09). Or open
+it by its address (`/jira/settings/apps/get-started/<appId>/<envId>`, in [install](install.md#4-find-the-admin-page)). Jira shows
 it to Jira administrators only, and every button on it checks again on the server that the person is one.
 
 The page has six tabs: **Get started**, **Settings**, **Bitbucket**, **Audit log**, **AI usage**, **Lesson map**.
 A green or grey notice at the top reports the outcome of the last button pressed. Switching tabs reloads the page's
 data, so a count that seems stale changes when you switch away and back, or press **Refresh**.
+
+## Who may do what, and what AI may be told
+
+After the expiry of approvals when the team learns something, this is what sets Lessonlock apart, and almost all of it
+is yours to set. Two groups of rules, each starting at its cautious value, each change a *Setting changed* entry, and
+each act it allows or refuses in the audit log. The README has the same map with the defaults side by side
+([*Who may do what, and what AI may be told*](https://github.com/AI-Arch-DK/lessonlock-for-jira/blob/main/README.md#who-may-do-what-and-what-ai-may-be-told)); here is where
+each rule is in this guide.
+
+| What each person may do | Section |
+|---|---|
+| The proposer of a lesson does not confirm it; the assignee does not approve their own work item, send it back or revoke its approval — unless you allow both on a single-user site | [Self-confirmation and self-approval](#self-confirmation-and-self-approval) |
+| Who may approve, send back and revoke: anyone who may edit, or the holders of one Jira permission | [Who may approve and send back](#who-may-approve-and-send-back) |
+| A project administrator lets one work item through one gated transition, with a written reason — not their own work item, unless self-approval is allowed | [Overrides by project admins](#overrides-by-project-admins), [Overrides, per project](#overrides-per-project) |
+| This page and every setting on it | Jira administrators only (above) |
+
+| What each AI client may be told | Section |
+|---|---|
+| Whether AI clients may ask at all, and how many requests a day | [AI controls](#ai-controls) |
+| What each kind of client gets at each privacy level, and per project | [AI access](#ai-access), [Privacy level per project](#privacy-level-per-project) |
+| Which signed requests count as a model inside your organisation or on a user's machine | [Local AI gateways](#local-ai-gateways) |
+| The one model the app calls itself | [Draft lessons with Atlassian-hosted Claude (Forge LLM)](#draft-lessons-with-atlassian-hosted-claude-forge-llm) |
+| What it all came to: requests, refusals, tokens and an estimated cost | [AI usage](#ai-usage), [AI cost estimate](#ai-cost-estimate) |
+| The record of every act and every AI request, and its export | [Audit log](#audit-log) |
+
+No action or tool the app gives an AI client can confirm, attest, approve, send back, revoke or override: those are
+a person's buttons in the panel, and the server checks the rules above whoever presses them.
 
 ## Get started
 
@@ -212,8 +241,12 @@ limit the panel's button is disabled with the reason and no request is made, so 
 switch-off while a job is queued makes the job refuse before calling the model (*refused when the queued job ran*).
 
 Switching it on is a *Setting changed* entry that says *billed to the app developer*. Adding this feature to an
-installed app is a major version that an administrator approves once; the consent screen was **not seen** (the
-development installation was upgraded from the CLI).
+installed app is a major version (4.0.0, 2026-12-03). The sites that already had the app were moved to it by the
+developer's bulk upgrade without a consent screen: Atlassian did not ask their administrators again, since the
+version adds no scope and no outside call. On a fresh install by the sharing link on 2026-12-09 neither the
+installation page nor its dialog mentioned Forge LLM; afterwards the app's details in Atlassian Administration
+(Connected apps → *Lessonlock for Jira* → **View app details**) list **AI Models** — *Access to Atlassian-hosted AI
+models: Enabled*, Anthropic Claude — with *Disable access to AI models*.
 
 ### AI access
 
@@ -366,7 +399,7 @@ an installation younger than that has nothing before its own first day. **Refres
   the answer*, *Answer not in the expected form*, *Call failed*, *Storing failed part way*). The bill itself is in the
   developer's Forge usage, not here.
 - **By day**, **By client** (*Rovo agent*, *External AI client (MCP)*, *AI client through a local gateway (MCP)*),
-  **By project**, **By purpose** (*Status of a work item*, *Incident text for drafting*, *Lessons drafted by an AI
+  **By project** (the setup status concerns the whole site, so it is counted under *Site (no project)*), **By purpose** (*Status of a work item*, *Incident text for drafting*, *Lessons drafted by an AI
   client*, *Setup status for an administrator*), each with the same five counts.
 - **Denied, by reason**: *Privacy level of the project*, *No permission to edit the work item*, *AI assistants switched
   off by an admin*, *Daily AI limit reached*, *An AI setting was not valid*, *Client switched off for the project*,
@@ -445,25 +478,30 @@ could not be read. Seen for about a minute after a reinstall while the database 
 the audit log and the panel, and try again.
 
 **"Lessonlock cannot see <KEY> as an app, so the transition is blocked."** The gate reads the work item as the app,
-because a transition carries no user, and Jira refused that read (403 or 404). The message names the first cause to
-check and then two more:
+because a transition carries no user, and Jira refused that read (403 or 404). The message names two things to
+check:
 
-1. **A data security policy** of the organisation that blocks apps in this project (Atlassian Administration →
-   Security → Data security policy). This is the cause we know blocks apps: in such a project Jira hides the app's
-   panel too and says *Some apps are blocked by your admin in this project*. Only an organization admin can change
-   it. The gate's behaviour in a project under such a policy is **not verified live** (no policy on our sites).
-2. The project's permission scheme does not give the project role `atlassian-addons-project-access` *Browse projects*
+1. The project's permission scheme does not give the project role `atlassian-addons-project-access` *Browse projects*
    (and *Add comments*, which the expiry comment needs).
-3. The work item's security level does not include that role.
+2. The work item's security level does not include that role.
 
-Causes 2 and 3 are the ones to check as well, not the ones to expect: in our own checks the app still read the work
-item with both settings removed, so do not move a work item to a wider security level for this alone.
+They are what to check, not what to expect: in our own checks the app still read the work item with both settings
+removed, so do not move a work item to a wider security level for this alone.
+
+**A data security policy is a different case, and the message says so.** Where the organisation's policy blocks apps
+in a project (Atlassian Administration → Security → Data protection → Data security policy → *Marketplace and custom
+app access*), the gate is never asked: Jira itself refuses every transition that carries the gate, with *The transition failed because the app that provided validator "Lessonlock gate" is not allowed to access this project.*,
+hides the Lessonlock panel and the apps icon, and says *Some apps are blocked by your admin in this space through a
+data security policy*. Nothing passes unchecked there and nothing passes that transition at all; the app receives no
+events for that project, so the refused transition leaves no line in its audit log or in *Where the gate has been
+seen*. Only an organization admin can change the policy. Seen on a production installation on 2026-12-09 (`docs/design/companion-key-false-positives.md`).
 
 **The access request.** The panel of such a work item warns before anyone tries the transition, with the same title
 and causes, and a person who may edit it can send the request for access to *the project administrators*, *the Jira
 administrators* or *both*. It is posted as that person's comment on the work item: project administrators are
 mentioned when the app can read the role, Jira administrators are addressed by role (looking them up would need a
-scope the app does not have), the paragraphs name the policy first and then what each side can check, and the
+scope the app does not have), the paragraphs say what each side can check and that a data security policy is not
+the cause, and the
 sending is an *Access for the app requested* audit entry. The gate opens as soon as the app can read the work item;
 nothing has to be reset. This panel path is **not verified live**: on the development site no permission scheme and
 no security level hid a work item from the app, so the warning has run only in unit tests.

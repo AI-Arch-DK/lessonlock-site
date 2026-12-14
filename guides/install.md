@@ -42,7 +42,8 @@ That is all three scopes the app asks for. It asks for no outbound network permi
 can leave Atlassian.
 
 **The sign it worked:** the page says *Installation successful* and the app appears under **Connected apps** in
-Atlassian Administration.
+Atlassian Administration. The dialog may still say *Installing…* when the app is already there (seen on a demo site on
+2026-12-09); after two minutes, look for it under **Connected apps** or open the admin page's address (step 4).
 
 ## 2. Know which version you are accepting
 
@@ -52,7 +53,10 @@ Forge tells you, in the installation dialog, whether a version needs your consen
 - A **major** version — a new scope, or a new module of certain kinds — has to be accepted by **every**
   administrator of every site that has the app, which is why the app has asked for no new scope since 2026-11-06.
   One module in the app is major by the platform's rules: the optional *Draft lessons with Atlassian-hosted Claude
-  (Forge LLM)*, which arrives off and does nothing until an administrator switches it on.
+  (Forge LLM)*, which arrives off and does nothing until an administrator switches it on. It shipped as version 4.0.0
+  on 2026-12-03, and the sites that already had the app were upgraded to it without being asked again: Atlassian
+  allows that for a major version that adds no scope and no outside call. If you install now, it is part of your
+  first install.
 
 Nothing is required of you here; it is worth knowing so that a later "accept the update" is not a surprise.
 
@@ -76,8 +80,11 @@ App management lives in Atlassian Administration, not in Jira's own menus — Ji
 now.
 
 **Jira Settings** (⚙) → **Marketplace apps** (older sites: **Apps** → **Manage apps**) → the banner
-*App management has moved* → **Take me there** → **Connected apps** → the row *Lessonlock for Jira* → **⋯** →
-**Get Started** (the same page is also offered as **Configure**).
+*App management has moved* → **Take me there** (it opens your site's **Connected apps** in a new tab) → the row
+*Lessonlock for Jira* → **View app details** → the **Connections** tab → the row *Jira* → **⋯** → **Get Started**
+(the same page is also offered as **Configure**). Until December the ⋯ sat on the app's own row; on 2026-12-09, on
+three sites, it had moved to the *Jira* row of the **Connections** tab. In Atlassian Administration's own menus,
+*Connected apps* sits under the site's **Site settings**, not under the organization's **Apps**.
 
 The short address, worth a bookmark:
 
@@ -96,7 +103,7 @@ setup guide works through that checklist.
 | A plain Jira 404 at the short address | the app is not installed, or the install has not finished | finish the install, then reload |
 | *Lessonlock could not load* | the database is still being created | wait a minute and reload; then open the panel on any work item once |
 | The app is not under **Connected apps** | the installation did not complete, or it went to another site | open the installation link again and check which site it offers |
-| *This app is blocked* on a project, or no Lessonlock panel offered there at all | an organization data security policy can block apps per project | Atlassian Administration → **Security** → **Data security policy** → app access; use a project the policy does not cover |
+| *Some apps are blocked by your admin in this space* on a work item, and no Lessonlock panel offered there at all | an organization data security policy can block apps per project | Atlassian Administration → **Security** → **Data protection** → **Data security policy** → *Marketplace and custom app access*; use a project the policy does not cover |
 | You cannot reach Atlassian Administration | you are a project administrator, not a Jira administrator | ask a Jira administrator; they are the only ones who can install an app and add its workflow rule |
 
 ## Uninstalling, if you are only trying it

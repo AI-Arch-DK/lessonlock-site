@@ -17,19 +17,27 @@ memory.
 
 [skill]: https://github.com/AI-Arch-DK/lessonlock-for-jira/blob/main/jira-app/skills/lessonlock/SKILL.md
 
-## What Lessonlock is, in four sentences
+## What Lessonlock is, in five sentences
+
+In one line, as the README opens: *Lessons from past incidents become required checks on the next Jira change. An
+approval expires when the team learns something new, and you decide who may approve and what each AI may be told.*
+In five sentences:
 
 A team's confirmed lessons from past incidents become required checks on every Jira work item that shares a component
 with the lesson. A reviewer approves a work item once its checks pass; the approval is stamped with each component's
 *knowledge version* and a short hash. A workflow validator blocks the release transition until the checks pass and
 the approval is current. Confirming a new lesson for a component expires the approvals stamped at an older version of
-it — that is the point of the app, not a side effect.
+it — that is the point of the app, not a side effect. Second only to that, the Jira administrator decides **who may
+do what and what AI may be told**: who confirms, approves, sends back, revokes and overrides, and what each kind of AI
+client — you included — may read about each project, with every act and every AI request in the audit log (the map:
+README, [*Who may do what, and what AI may be told*](https://github.com/AI-Arch-DK/lessonlock-for-jira/blob/main/README.md#who-may-do-what-and-what-ai-may-be-told)).
 
 ## The boundary: you and the person
 
 **You can do yourself**, once the app is installed and an administrator has exposed its tools to MCP clients
-(`Atlassian Administration → Apps → Sites → your site → Connected apps → Lessonlock for Jira → Tools → Expose tools
-to MCP-compatible apps → Enable tools`):
+(`Atlassian Administration → your site's Connected apps → Lessonlock for Jira → View app details → Details → the
+section Tools at the bottom → Expose tools to MCP-compatible apps → Enable tools → Enable`, as on 2026-12-09; until it
+is on, Atlassian's sign-in for the MCP endpoint does not offer the site):
 
 - `get-lessonlock-status` — read a work item's status: whether the transition is allowed, the reason code, the
   components and their knowledge versions, the approval, the applicable lessons and their checks. This is the same
@@ -37,6 +45,14 @@ to MCP-compatible apps → Enable tools`):
 - `read-incident-postmortem` — read an incident's description and comments as text, where the AI access settings
   grant your kind of client the incident text (by default projects at `OPEN`).
 - `propose-lessons` — store lessons you drafted as **proposals**. They are not checks and block nothing.
+- `get-lessonlock-setup-status` — read back what the site is set up with and what is still missing: the checklist,
+  where the gate has been seen, the settings and their values, the privacy levels, the registered gateways, the
+  companion, and counts of lessons and approvals. Read-only; it changes nothing, and the answer says so. **Only for
+  a Jira administrator:** Lessonlock asks Jira whether the person you are working for is one, and anyone else gets
+  the code `NOT_ADMIN` and nothing else. Two things to know before you reach for it: the app cannot tell the Rovo
+  agent from an MCP client, so the request needs **both** the Rovo row and the external row of the AI access table
+  switched on; and it takes one slot of the daily AI limit like any other request. It carries no account IDs, no
+  work item text and no lesson text — project keys and names, status names and counts.
 
 Everything you receive obeys the project's privacy level and the administrator's AI access settings, and every
 request about a work item the person can see is in the audit log.
@@ -52,7 +68,7 @@ request about a work item the person can see is in the audit log.
 | Approving, sending back, revoking, overriding | A judgement about a change, recorded against their account. |
 | Every admin setting | Privacy level, AI access, who may approve, limits, switches. |
 
-You have no tool for any of these, and that is deliberate: six actions exist in the app and not one of them writes an
+You have no tool for any of these, and that is deliberate: seven actions exist in the app and not one of them writes an
 approval, an attestation or a confirmation. If you are asked to "just approve it", say that you cannot and that the
 button is in the Lessonlock panel on the work item.
 
@@ -79,7 +95,8 @@ The installation link is in `README.md` (and in the Devpost submission). You can
   says *Lessonlock could not load* while the app creates its database. Both are normal; wait, then reload.
 - The admin page is in Atlassian Administration, not in Jira's own menus:
   `Jira Settings (⚙) → Marketplace apps → the banner App management has moved → Take me there → Connected apps →
-  Lessonlock for Jira → ⋯ → Get Started`.
+  Lessonlock for Jira → View app details → Connections → the row Jira → ⋯ → Get Started` (the ⋯ moved there from the
+  app's own row by 2026-12-09), or the page's address from README step 2.
 
 ## Setting it up, in order
 
@@ -147,8 +164,8 @@ rather than pressing on.
 | The admin page's short address answers a Jira 404 | The app is not installed yet, or the install has not finished | Wait for "Installation successful", then reload |
 | *Lessonlock could not load* | The database is still being created, in the first minute after the install | Wait a minute and reload; if it persists, the app is installed but its migrations have not run — opening the panel or the admin page queues them |
 | No Lessonlock panel on a work item | Nobody has added it there | Apps icon under the title → *Lessonlock*; for the whole project, the panel's `⋯` → *Show for all work items* (Jira administrators only) |
-| The panel is not offered at all | An organization data security policy can block apps in a project | Ask an organization admin: Atlassian Administration → Security → Data security policy |
-| A transition is refused with `CHECKS_UNVERIFIABLE` and *cannot see … as an app* | Jira refuses the app's own read of that work item | The message names the causes in order: a data security policy first, then the project's permission scheme and the work item's security level. A person who may edit it can send the request from the panel |
+| The panel is not offered at all, and a gated transition fails with *the app that provided validator "Lessonlock gate" is not allowed to access this project* | An organization data security policy blocks apps in the project; Jira refuses the transition itself and the gate is not asked | Ask an organization admin: Atlassian Administration → Security → Data protection → Data security policy |
+| A transition is refused with `CHECKS_UNVERIFIABLE` and *cannot see … as an app* | Jira refuses the app's own read of that work item | The message names what to check: the project's permission scheme and the work item's security level. A data security policy is not this case (the row above). A person who may edit it can send the request from the panel |
 | Your tool call is refused with *AI assistants are disabled* | The main switch is off, or your kind of client is off for that project | Only an administrator can change it; say so and stop |
 | Your tool call is refused with the daily limit | The site's cap is used up for this UTC day | It resets at 00:00 UTC |
 | `read-incident-postmortem` refuses, status still works | The project's AI access does not grant your kind of client the incident text | The person can propose with rules in the panel instead, or an admin can widen that project |

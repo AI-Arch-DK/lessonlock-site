@@ -60,17 +60,25 @@ later*).
 Admin page → **Settings**. Every change shows a notice on the page **and** writes an entry in the **Audit log**
 tab — that pair is the sign it took effect. Defaults are in brackets.
 
+Two of the three groups below are the rules a team will ask about first, and the ones that set Lessonlock apart after
+the expiry of approvals: **who may do what** on a lesson or a change, and **what AI clients may be told**. Each starts
+at its cautious value, and each act it allows or refuses is in the audit log; the README maps both on one page
+([*Who may do what, and what AI may be told*](https://github.com/AI-Arch-DK/lessonlock-for-jira/blob/main/README.md#who-may-do-what-and-what-ai-may-be-told)), and
+[running it afterwards](operate-admin.md#who-may-do-what-and-what-ai-may-be-told) has a section on each setting.
+
 ### Who may do what
 
 - **Allow one person to confirm their own proposals and approve their own work items (single-user sites)** [off].
   Normally the person who proposed a lesson does not confirm it, and the assignee does not approve their own change.
   Alone on a site you need the first half; the second only matters for a work item assigned to you.
-- **Who may approve and send back** [*Anyone who may edit the work item*]. The alternative is the holders of one
-  Jira permission on it — *Resolve issues*, *Close issues*, *Transition issues* or *Administer projects* — so your
-  permission scheme decides who the reviewers are.
+- **Who may approve and send back** [*Anyone who may edit the work item*]. The same people may revoke an approval.
+  The alternative is the holders of one Jira permission on it — *Resolve issues*, *Close issues*, *Transition issues*
+  or *Administer projects* — so your permission scheme decides who the reviewers are. Attesting checks and proposing
+  or confirming lessons still need permission to edit.
 - **Allow project admins to override a block** [off]. On, a project administrator can let one work item through one
   gated transition with a written reason: 24 hours, used up by the first transition it lets through, and void as soon
-  as a lesson is confirmed for one of that work item's components. It is recorded as `OVERRIDDEN`, posted as their
+  as a lesson is confirmed for one of that work item's components. A project administrator who is the assignee does
+  not override their own work item unless self-approval is allowed. It is recorded as `OVERRIDDEN`, posted as their
   own comment, and a pull request stays blocked.
 
 ### What the gate covers
@@ -107,6 +115,13 @@ tab — that pair is the sign it took effect. Defaults are in brackets.
   credits; each call and each refusal is in the audit log with the tokens it used. Leave it off unless you want it.
 - **Local AI gateways** — register a gateway by its **public** key to have its signed requests answered as a model
   inside your organisation or on a user's machine. A model or route a client merely *declares* changes nothing.
+
+Once these are set, your own AI assistant can **read the result back** rather than ask you: the action
+`get-lessonlock-setup-status` returns what the site is set up with and what is still missing, and Lessonlock answers
+it only to a Jira administrator (anyone else gets `NOT_ADMIN`). It changes nothing — every setting on this page is
+changed by a person — and it needs both the Rovo row and the external row of the **AI access** table switched on,
+because the app cannot tell the Rovo agent from an MCP client; it also takes one slot of the daily AI limit. The
+guide for such an assistant is [guide-for-ai-assistants.md](../guide-for-ai-assistants.md).
 
 **The sign for all of these:** the notice on the page, and the matching entry in the audit log. If a stored setting
 cannot be read, the page says so in red and every AI request is refused until you set it again — the app does not
@@ -160,7 +175,7 @@ Two things to tell the team:
 | A transition passes when it should not | that workflow has no *Lessonlock gate* on that transition, or no confirmed lesson shares a component with the work item | check the editor; `NO_LESSONS` in the panel means the second |
 | *Where the gate has been seen* says **Gate not seen** for a project people work in | Lessonlock is used there but its gate has never run, or people kept approving for more than seven days after it last ran | add the gate to that project's workflow, or check it is still there |
 | Both coverage tables look empty on a site that has been using the app | they start empty on the version that added them | they fill from the next gated transition onwards |
-| `CHECKS_UNVERIFIABLE` and *Lessonlock cannot see … as an app* | Jira refuses the app's own read of that work item | the message names the causes in order: an organization data security policy first, then the project's permission scheme and the work item's security level |
-| No Lessonlock panel, and the apps icon does not offer it | a data security policy blocks apps in that project | Atlassian Administration → **Security** → **Data security policy** |
-| The panel still says **CLEARED** after you changed a field in Jira | it reads the work item when it opens and after its own buttons | reload the work item; the gate evaluates live either way |
+| `CHECKS_UNVERIFIABLE` and *Lessonlock cannot see … as an app* | Jira refuses the app's own read of that work item | the message names what to check: the project's permission scheme and the work item's security level; a data security policy is not this case (next row) |
+| No Lessonlock panel and no apps icon, and a gated transition fails with *the app that provided validator "Lessonlock gate" is not allowed to access this project* | a data security policy blocks apps in that project; Jira answers there, not the gate | an organization admin: Atlassian Administration → **Security** → **Data protection** → **Data security policy** |
+| The panel still says **CLEARED** after you changed a field in Jira | it reads the work item when it opens, after its own buttons and when Jira reports a change, which Jira's newer work item view (`/jira/browse/…`) does not do at present | reload the work item; the gate evaluates live either way |
 | An AI client reports it is refused | the main switch, that client's row, the project's adjustment, or the daily cap | the *AI usage* tab groups refusals by reason |
