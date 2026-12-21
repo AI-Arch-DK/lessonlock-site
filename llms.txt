@@ -17,7 +17,7 @@ confirm a lesson, attest a check or approve a work item.
 - [Guide for AI assistants](guide-for-ai-assistants.html): the hour around the installation — the boundary between
   the assistant and the person, the setup order with the sign that each step worked, and diagnosis by symptom.
 - [Support](index.html): where to write, and what to include in a report.
-- [Install, for an administrator](guides/install.html): the permission screen word for word, what a major version
+- [Install, for an administrator](guides/install.html): the permissions the installation page asks for, word for word, what a major version
   means, the one minute of waiting and the two signs that look like failures and are not.
 - [Set up, for an administrator](guides/setup-admin.html): the component, the gate in the workflow, every setting
   with its default and the sign it took effect, sample data and the panel.
